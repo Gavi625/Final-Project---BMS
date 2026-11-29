@@ -3,6 +3,7 @@ import java.util.List;
 
 
 public class Labs extends Venue{
+    private String labName;
     private boolean authorised;
     private String labtype;
     private final List<String> authorisedUsers = new ArrayList<>();
@@ -12,8 +13,9 @@ public class Labs extends Venue{
     
     public Labs() {}
 
-    public Labs(boolean authorised, String labtype) {
+    public Labs(boolean authorised, String labName, String labtype) {
         this.authorised = authorised;
+        this.LabName = labName;
         this.labtype = labtype;
     }
 
@@ -24,6 +26,14 @@ public class Labs extends Venue{
 
     public void setAuthorised(boolean authorised) {
         this.authorised = authorised;
+    }
+
+    public String getLabName(){
+        return labName;
+    }
+
+    public void setLabName(String labName){
+        this.labName = labName;
     }
 
     public String getLabtype() {
