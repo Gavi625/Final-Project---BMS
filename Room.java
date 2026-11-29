@@ -8,7 +8,7 @@ public class Room extends Venue{
 
     public Room() {}
 
-    public Room(String RoomName,String roomType, boolean hasWhiteBoard, boolean hasProjector) {
+    public Room(String roomName,String roomType, boolean hasWhiteBoard, boolean hasProjector) {
         this.roomName = roomName;
         this.roomType = roomType;
         this.hasWhiteBoard = hasWhiteBoard;
