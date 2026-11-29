@@ -39,7 +39,11 @@ public class Room extends Venue{
         this.hasProjector = hasProjector;
     }
     
-
+    @Override
+    public int getDefaultDuration(){
+        return 60;
+    }
+    
     @Override
     public boolean validateBooking(String bookingId){
         return basicChecks(bookingId) && checkCapacity() > 0;
