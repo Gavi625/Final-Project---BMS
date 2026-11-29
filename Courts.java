@@ -61,4 +61,9 @@ public class Courts extends Venue{
     public int checkCapacity(){
         return maxPlayers;
     }
+
+    @Override
+    public int getDefaultDuration(){
+        return 45;
+    }
 }
