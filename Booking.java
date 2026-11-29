@@ -4,6 +4,7 @@ public class Booking{
     private User user;
     private TimeSlot timeSlot;
     private boolean isBooked;
+    private static int counter = 1;
     // true 
 
     public Booking(){}
@@ -75,4 +76,29 @@ public class Booking{
     public static void main (String[] args){
 
     }
+
+    public void generateId(Resource resource,TimeSlot timeSlot){
+        if (resource == null || timeslot == null){
+            throw new IllegalArgumentException("A resource and the time slot are needed to make a booking Id.");
+        }
+
+        String typeName = resource.getClass().getSimpleName();
+        String typeLetter = typeName.substring(0,2).toUpperCase();
+
+        private static String pad(int number, int width){
+            String text = ""+ number;
+            while (text.length() < width){
+                text = "0" + text;
+            }
+            return text;
+        }
+
+        String day = pad(timeSlot.getStartTime().getYear(), 4) + pad(timeSlot.getStartTime().getMonthValue(), 2) + pad(timeSlot.getStartTime().getDayOfMonth(), 2);
+        String time = pad(timeSlot.getStartTime().getHour(), 2) + pad(timeSlot.getStartTime().getMinute(), 2);
+
+        String id = "BK-" + typeLetter + "-" + day + "-" + time + "-" + pad(counter,4);
+        counter++;
+        return id;
+    }
+        
 }   
