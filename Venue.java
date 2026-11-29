@@ -34,4 +34,5 @@ public abstract class Venue extends Resource{
     public boolean validateBooking(String bookingId, int people){
         return basicChecks(bookingId) && checkCapacity(people);
     }
+
 }
