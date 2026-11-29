@@ -65,7 +65,11 @@ public class Equipment extends Resource{
     }
 
     
-
+    @Override
+    public int getDefaultDuration(){
+        return 45;
+    }
+    
     @Override
     public boolean validateBooking(String bookingId, int requestedQty){
         return ( requestedQty > 0 && requestedQty <= qtyInStock
