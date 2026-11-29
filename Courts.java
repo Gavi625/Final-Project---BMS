@@ -1,4 +1,5 @@
 public class Courts extends Venue{
+    private String courtName;
     private String courtType;
     private String sport;
     private int maxPlayers;
@@ -10,13 +11,22 @@ public class Courts extends Venue{
         this.shareable = true;
     }
 
-    public Courts(String courtType, String sport, int maxPlayers, double duration) {
+    public Courts(String courtName, String courtType, String sport, int maxPlayers, double duration) {
+        this.courtName = courtName;
         this.courtType = courtType;
         this.sport = sport;
         this.maxPlayers = maxPlayers;
         this.duration = duration;
         this.shareable = true;
         this.sharingPolicy = "other players may join until" + maxPlayers + "players";
+    }
+
+    public String getCourtName(){
+        return courtName;
+    }
+
+    public void setCourtName(String courtName){
+        this.courtName = courtName;
     }
 
 
