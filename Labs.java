@@ -64,4 +64,9 @@ public class Labs extends Venue{
     public boolean checkAuthorization(String username){
         return !authorised || (username != null && authorisedUsers.contains(username));
     }
+
+    @Override
+    public int getDefaultDuration(){
+        return 60;
+    }
 }
