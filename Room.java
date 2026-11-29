@@ -1,4 +1,5 @@
 public class Room extends Venue{
+    private String roomName;
     private String roomType;
     private boolean hasWhiteBoard;
     private boolean hasProjector;
@@ -13,8 +14,12 @@ public class Room extends Venue{
         this.hasProjector = hasProjector;
     }
 
-
-
+    public String getRoomname(){
+        return roomName;
+    }
+    public void setRoomName(String roomName){
+        this.roomName = roomName;
+    }
     public String getRoomType() {
         return roomType;
     }
