@@ -41,17 +41,6 @@ public class TimeSlot{
             slot.getStartTime().isBefore(this.getEndTime());}
     }
 
-    public int getDefaultDuration(Resource resource){
-        String type = resource.getResourceDetails();
-        int duration = switch(type){
-            case "Lab" -> 60;
-            case "Court", "Equipment" -> 45;
-            case "Room" -> 30;
-            default -> 30;
-            };
-            return duration;
-        }
-
     public boolean validtimeWindow(){
             long minutes = Duration.between(this.getStartTime(), this.getEndTime()).toMinutes();
             return this.getEndTime().isAfter(this.getStartTime()) && minutes % 15 == 0;
