@@ -6,7 +6,7 @@ public class Resource{
     private String resourceName;
     private String resourceStatus;
     private String location;
-    private int capacity;
+    private Integer capacity;
     private boolean availability;
     private final Schedule calendar;
 
