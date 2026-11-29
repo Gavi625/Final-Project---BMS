@@ -63,7 +63,7 @@ public class User{
     }
 
     public void setAccountabilityPoints(int accountabilityPoints) {
-        if (acccountabilityPoints >= 0) {
+        if (accountabilityPoints >= 0) {
             this.accountabilityPoints = accountabilityPoints;
         }
     }
