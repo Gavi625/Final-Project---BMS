@@ -1,15 +1,14 @@
 public class Booking{
     private String bookingId;
-    private String resource;
-    private String user;
+    private Resource resource;
+    private User user;
     private TimeSlot timeSlot;
     private boolean isBooked;
     // true 
 
     public Booking(){}
         
-    public Booking(String bookingId, String resource, String user, TimeSlot timeSlot, boolean isBooked) {
-        this.bookingId = bookingId;
+    public Booking(Resource resource, User user, TimeSlot timeSlot, boolean isBooked) {
         this.resource = resource;
         this.user = user;
         this.timeSlot = timeSlot;
