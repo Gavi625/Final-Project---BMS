@@ -1,3 +1,6 @@
+import java.time.LocalTime;
+import java.time.DayOfWeek;
+
 public class Resource{
     private String resourceId;
     private String resourceName;
@@ -5,21 +8,23 @@ public class Resource{
     private String location;
     private int capacity;
     private boolean availability;
-    private Schedule calendar;
+    private final Schedule calendar;
 
-    
+    private LocalTime weekdayStart = LocalTime.of(16,30);
+    private LocalTime weekdayEnd = LocalTime.MIDNIGHT;
+    private LocalTime weekendStart = LocalTime.MIDNIGHT;
+    private LocalTime weekendEnd = LocalTime.MIDNIGHT; 
 
-    public Resource() {}
 
     public Resource(String resourceId, String resourceName, String resourceStatus, String location, int capacity,
-            boolean availability, Schedule calendar) {
+            boolean availability) {
         this.resourceId = resourceId;
         this.resourceName = resourceName;
         this.resourceStatus = resourceStatus;
         this.location = location;
         this.capacity = capacity;
         this.availability = availability;
-        this.calendar = calendar;
+        this.calendar = new Schedule(this);
     }
 
     public String getResourceId() {
@@ -74,11 +79,34 @@ public class Resource{
         return calendar;
     }
 
-    public void setCalendar(Schedule calendar) {
-        this.calendar = calendar;
+    public LocalTime getStart(DayOfWeek day) {
+        return isWeekend(day) ? weekendStart : weekdayStart;
     }
 
-    public boolean validateBooking(String bookingId){
+    public LocalTime getEnd(DayOfWeek day) {
+        return isWeekend(day) ? weekendEnd : weekdayEnd;
+    }
+
+    public void setWeekdayHours(LocalTime start, LocalTime end) {
+        this.weekdayStart = start;
+        this.weekdayEnd = end;
+    }
+
+    public void setWeekendHours(LocalTime start, LocalTime end) {
+        this.weekendStart = start;
+        this.weekendEnd = end;
+    }
+
+    //Functionality
+    private boolean isWeekend(DayOfWeek day){
+        return (day == DayOfWeek.SATURDAY || day == DayOfWeek.SUNDAY);
+    }
+    
+    public int getDefaultDuration(){
+        return 30;
+    }
+
+    public boolean validateBooking(Booking booking){
         return false;
     }
 
