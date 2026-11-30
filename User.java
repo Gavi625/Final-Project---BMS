@@ -6,8 +6,9 @@ public class User{
     private String userId;
     private String username;
     private String email;
-    private String role;
     private int accountabilityPoints;
+    private String password;
+    private static final String DOMAIN = "@ashesi.edu.gh";
 
     private List<Booking> bookings;
 
@@ -16,11 +17,11 @@ public class User{
         this.bookings = new ArrayList<>();
     }
 
-    public User(String userId, String username, String email, String role, int accountabilityPoints) {
+    public User(String userId, String username, String email, String password, int accountabilityPoints) {
         this.userId = userId;
         this.username = username;
         this.email = email;
-        this.role = role;
+        this.password = password;
         this.accountabilityPoints = accountabilityPoints;
         this.bookings = new ArrayList<>();
     }
@@ -50,14 +51,6 @@ public class User{
         this.email = email;
     }
 
-    public String getRole() {
-        return role;
-    }
-
-    public void setRole(String role) {
-        this.role = role;
-    }
-
     public int getAccountabilityPoints() {
         return accountabilityPoints;
     }
@@ -68,8 +61,34 @@ public class User{
         }
     }
 
-    public List<Booking> getBookings() {
-        return Collections.unmodifiableList(bookings);
+// Functionality
+    // authentication
+    public boolean validateEmail(String email){
+        if (email == null){
+            return false;
+        }
+        String email = email.trim().toLowerCase();
+        return email.endsWith(DOMAIN) and email.length() > DOMAIN.length();
+    }
+    
+    // Registration (sign up)
+    public static User registerUser(String userId, String username, String email, String password){
+        if(!validateEmail(email) || password == null || password.isEmpty()){
+            return null;
+        }
+        return new User(userId, username, email.trim().toLowerCase(), password); 
+
+    // Identification
+    public boolean login (String email, String password){
+        if (!validateEmail(email) || password == null){
+            return false;
+        }
+
+        if(this.email.equals(email.trim().toLowerCase()) && this.password.equals(password)){
+            boolean loggedIn = true;
+            return true;
+        }
+        return false;
     }
 
     // For retrieving the user's booking history.
@@ -78,24 +97,24 @@ public class User{
     }
     
     //To add a booking to a user's history.
-    public void addBooking(Booking booking){
+    public void recordBooking(Booking booking){
         if (booking == null) {
             throw new IllegalArgumentException("Booking has to be filled.");
         }
 
-        if (!booking.contains(booking)) {
+        if (viewBooking(booking.getBookingId()) == null) {
             bookings.add(booking);
         }
     }
 
     //To find and view booking using the ID.
     public Booking viewBooking(String bookingId){
-        if (bookingId == null || boookingId.trim().isEmpty()) {
+        if (bookingId == null || bookingId.trim().isEmpty()) {
             return null;
         }
 
         for (Booking booking : bookings) {
-            if (booking.getbookingId.equals(bookingId)) {
+            if (booking.getBookingId().equals(bookingId)) {
                 return booking;
             }
         }
@@ -103,27 +122,37 @@ public class User{
     }
     
     //For removing a booking a user's booking list.
-    public boolean removeBooking(Booking booking) {
+    public boolean removeFromHistory(Booking booking) {
         if(booking == null) {
             return false;
         }
         return bookings.remove(booking);
     }
 
-    //😭😭 I am not sure we need this, since we already have an add-booking method on line 81.
-    public String requestBooking(String resourceId, TimeSlot slot){
-        return "";
+    public String requestBooking(Resource resource, TimeSlot slot){
+        Booking booking = new Booking(this, resource, slot);
+        if (resource.getCalendar().addBooking(booking)){
+            recordBooking(booking);
+            return booking;
+        }
+        return null;
     }
 
     //For cancelling existing bookings using the ID.
     public boolean cancelBooking(String bookingId){
-        Booking booking = viewBooking (bookingId);
-
+        Booking booking = viewBooking(bookingId);
         if (booking = null){
-        return false;
+            return false;
         }
 
-        booking.cancel();
-        return true;
+        return booking.cancel();
+    }
+
+    public boolean editBooking(String bookingId, TimeSlot newSlot){
+        Booking booking = viewBooking(bookingId);
+        if(booking == null){
+            return false;
+        }
+        return booking.getResource.getCalendar().editBooking(booking, newSlot);
     }
 }
