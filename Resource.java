@@ -132,21 +132,43 @@ public class Resource{
         return isWeekend(day) ? weekendEnd : weekdayEnd;
     }
 
-    public void setWeekdayHours(LocalTime start, LocalTime end) {
-        if(start == null || end == null || !end.isAfter(start)){
-        throw new IllegalArgumentException("Opening and closing times must be valid with closing after opening");
-       }
-        this.weekdayStart = start;
-        this.weekdayEnd = end;
+  public void setWeekdayHours(LocalTime start, LocalTime end) {
+    if (start == null || end == null) {
+        throw new IllegalArgumentException("Opening and closing times must be valid");
     }
 
-    public void setWeekendHours(LocalTime start, LocalTime end) {
-       if(start == null || end == null || !end.isAfter(start)){
-        throw new IllegalArgumentException("Opening and closing times must be valid with closing after opening");
-       }
-        this.weekendStart = start;
-        this.weekendEnd = end;
+    boolean fullDay = start.equals(LocalTime.MIDNIGHT)
+            && end.equals(LocalTime.MIDNIGHT);
+
+    boolean closesAtMidnight = end.equals(LocalTime.MIDNIGHT)
+            && !start.equals(LocalTime.MIDNIGHT);
+
+    if (!fullDay && !closesAtMidnight && !end.isAfter(start)) {
+        throw new IllegalArgumentException("Opening and closing times must be valid");
     }
+
+    this.weekdayStart = start;
+    this.weekdayEnd = end;
+}
+
+    public void setWeekendHours(LocalTime start, LocalTime end) {
+    if (start == null || end == null) {
+        throw new IllegalArgumentException("Opening and closing times must be valid");
+    }
+
+    boolean fullDay = start.equals(LocalTime.MIDNIGHT)
+            && end.equals(LocalTime.MIDNIGHT);
+
+    boolean closesAtMidnight = end.equals(LocalTime.MIDNIGHT)
+            && !start.equals(LocalTime.MIDNIGHT);
+
+    if (!fullDay && !closesAtMidnight && !end.isAfter(start)) {
+        throw new IllegalArgumentException("Opening and closing times must be valid");
+    }
+
+    this.weekendStart = start;
+    this.weekendEnd = end;
+}
 
     //Functionality
     private boolean isWeekend(DayOfWeek day){
