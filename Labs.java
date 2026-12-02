@@ -1,82 +1,64 @@
-import java.util.ArrayList;
-import java.util.List;
 
+public class Equipment extends Resource {
+    private String type;
+    private String condition;
 
-public class Labs extends Venue{
-    private String labName;
-    private boolean authorised;
-    private String labtype;
-    private final List<String> authorisedUsers = new ArrayList<>();
-    
+    public Equipment(String resourceId, String resourceName,
+                     String resourceStatus, String location,
+                     int capacity, boolean availability,
+                     String type, String condition) {
 
+        super(resourceId, resourceName, resourceStatus,
+              location, capacity, availability);
 
-    
-    public Labs() {}
+        if (!isValidCondition(condition)) {
+            throw new IllegalArgumentException("Invalid equipment condition");
+        }
 
-    public Labs(boolean authorised, String labName, String labtype) {
-        this.authorised = authorised;
-        this.LabName = labName;
-        this.labtype = labtype;
+        this.type = type;
+        this.condition = condition.toUpperCase();
     }
 
-    
-    public boolean isAuthorised() {
-        return authorised;
+    public String getType() {
+        return type;
     }
 
-    public void setAuthorised(boolean authorised) {
-        this.authorised = authorised;
+    public void setType(String type) {
+        this.type = type;
     }
 
-    public String getLabName(){
-        return labName;
+    public String getCondition() {
+        return condition;
     }
 
-    public void setLabName(String labName){
-        this.labName = labName;
-    }
-
-    public String getLabtype() {
-        return labtype;
-    }
-
-    public void setLabtype(String labtype) {
-        this.labtype = labtype;
-    }
-
-    public void addAuthorisedUser(String username){
-        if(username != null && !authorisedUsers.contains(username)){
-            authoriseduser.add(username);
+    public void setCondition(String condition) {
+        if (isValidCondition(condition)) {
+            this.condition = condition.toUpperCase();
         }
     }
 
-    public void removeAuthorisedUser(String username){
-        authorisedUsers.remove(username);
+    private boolean isValidCondition(String condition) {
+        return condition != null &&
+                (condition.equalsIgnoreCase("GOOD")
+                || condition.equalsIgnoreCase("FAIR")
+                || condition.equalsIgnoreCase("POOR")
+                || condition.equalsIgnoreCase("DAMAGED"));
+    }
+
+    public boolean isBookable() {
+        return isAvailability() &&
+                (condition.equals("GOOD") || condition.equals("FAIR"));
     }
 
     @Override
-    public boolean validateBooking(String bookingId){
-        return basicChecks(bookingId);
-    }
-
-    public boolean validateBooking(String bookingId, int people, String username){
-        return validateBooking(bookingId, people) && checkAuthorization(username);
-    }
-
-    @Override
-    public int checkCapacity(){
-        return getCapacity();
-    }
-
-    public boolean checkAuthorization (String username){
-        return !authorised || (username != null && authorisedUsers.contains(username));
-    }
-    public boolean checkAuthorization(String username){
-        return !authorised || (username != null && authorisedUsers.contains(username));
+    public boolean validateBooking(Booking booking) {
+        return booking != null
+                && isBookable()
+                && super.validateBooking(booking);
     }
 
     @Override
-    public int getDefaultDuration(){
-        return 60;
+    public int getDefaultDuration() {
+        return 45;
     }
 }
