@@ -1,4 +1,3 @@
-
 public class Equipment extends Resource {
     private String type;
     private String condition;
