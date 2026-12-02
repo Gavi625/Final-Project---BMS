@@ -1,14 +1,16 @@
 import java.time.LocalTime;
 import java.time.DayOfWeek;
 
+
 public class Resource{
     private String resourceId;
     private String resourceName;
     private String resourceStatus;
     private String location;
-    private Integer capacity;
+    private int capacity;
     private boolean availability;
     private final Schedule calendar;
+    private static int counter = 1;
 
     private LocalTime weekdayStart = LocalTime.of(16,30);
     private LocalTime weekdayEnd = LocalTime.MIDNIGHT;
@@ -16,13 +18,11 @@ public class Resource{
     private LocalTime weekendEnd = LocalTime.MIDNIGHT; 
 
 
-    public Resource(String resourceId, String resourceName, String resourceStatus, String location, int capacity,
+
+    public Resource(String resourceName, String resourceStatus, String location, int capacity,
             boolean availability) {
                 if(capacity <=0){
                     throw new IllegalArgumentException("Capacity must be greater than zero");
-                }
-                if(resourceId == null || resourceId.isBlank()){
-                    throw new IllegalArgumentException("Resource ID cannot be blank or null");
                 }
                 if(resourceName == null || resourceName.isBlank()){
                     throw new IllegalArgumentException("Resource name cannot be blank or null");
@@ -35,7 +35,7 @@ public class Resource{
                 }
 
 
-        this.resourceId = resourceId;
+        this.resourceId = "RS-" + getClass().getSimpleName().substring(0,3).toUpperCase() + "-" + counter++;
         this.resourceName = resourceName;
         this.resourceStatus = resourceStatus;
         this.location = location;
@@ -46,16 +46,6 @@ public class Resource{
 
     public String getResourceId() {
         return resourceId;
-    }
-
-    public void setResourceId(String resourceId) {
-        if(resourceId != null && !resourceId.isBlank()){
-            this.resourceId = resourceId;
-        }
-        else{
-            throw new IllegalArgumentException("ID cannot be null or blank");
-        }
-        
     }
 
     public String getResourceName() {
@@ -112,7 +102,7 @@ public class Resource{
   
     }
 
-    public boolean isAvailability() {
+    public boolean getAvailability() {
         return availability;
     }
 
@@ -132,45 +122,30 @@ public class Resource{
         return isWeekend(day) ? weekendEnd : weekdayEnd;
     }
 
-  public void setWeekdayHours(LocalTime start, LocalTime end) {
-    if (start == null || end == null) {
-        throw new IllegalArgumentException("Opening and closing times must be valid");
+    //Functionality
+    private static void checkHours(LocalTime start, LocalTime end){
+        if(start == null || end == null){
+            throw new IllegalArgumentException("Opening and closing times are required");
+        }
+        boolean fullDay = start.equals(LocalTime.MIDNIGHT) && end.equals(LocalTime.MIDNIGHT);
+        boolean closesAtMidnight = end.equals(LocalTime.MIDNIGHT) && !start.equals(LocalTime.MIDNIGHT);
+        if(!fullDay && !closesAtMidnight && !end.isAfter(start)){
+            throw new IllegalArgumentException("Closing time must be after opening time (midnight is allowed).");
+        }
     }
-
-    boolean fullDay = start.equals(LocalTime.MIDNIGHT)
-            && end.equals(LocalTime.MIDNIGHT);
-
-    boolean closesAtMidnight = end.equals(LocalTime.MIDNIGHT)
-            && !start.equals(LocalTime.MIDNIGHT);
-
-    if (!fullDay && !closesAtMidnight && !end.isAfter(start)) {
-        throw new IllegalArgumentException("Opening and closing times must be valid");
+    public void setWeekdayHours(LocalTime start, LocalTime end) {
+        checkHours(start, end);
+        this.weekdayStart = start;
+        this.weekdayEnd = end;
     }
-
-    this.weekdayStart = start;
-    this.weekdayEnd = end;
-}
 
     public void setWeekendHours(LocalTime start, LocalTime end) {
-    if (start == null || end == null) {
-        throw new IllegalArgumentException("Opening and closing times must be valid");
+        checkHours(start, end);
+        this.weekendStart = start;
+        this.weekendEnd = end;
     }
 
-    boolean fullDay = start.equals(LocalTime.MIDNIGHT)
-            && end.equals(LocalTime.MIDNIGHT);
 
-    boolean closesAtMidnight = end.equals(LocalTime.MIDNIGHT)
-            && !start.equals(LocalTime.MIDNIGHT);
-
-    if (!fullDay && !closesAtMidnight && !end.isAfter(start)) {
-        throw new IllegalArgumentException("Opening and closing times must be valid");
-    }
-
-    this.weekendStart = start;
-    this.weekendEnd = end;
-}
-
-    //Functionality
     private boolean isWeekend(DayOfWeek day){
         return (day == DayOfWeek.SATURDAY || day == DayOfWeek.SUNDAY);
     }
@@ -180,7 +155,7 @@ public class Resource{
     }
 
     public boolean validateBooking(Booking booking){
-        if(booking == null || !booking.getIsBooking()){
+        if(booking == null || !booking.isBooked()){
             return false;
         }
         return checkAvailability(booking.getTimeSlot());
@@ -191,6 +166,7 @@ public class Resource{
         if(slot == null || !availability){
            return false;
         }
+
         for(Booking booking : calendar.getBookings().values()){
             if(slot.overlapsWith(booking.getTimeSlot())){
                 return false;
@@ -200,7 +176,7 @@ public class Resource{
     }
 
     public String getResourceDetails(){
-        String details = String.format("Resource ID: %s%n" + "Resource Name: %s%n" + "Resource Status: %s%n" +"Location: %s%n" + "Capacity: %d%n" + "Availability: %b", resourceId,resourceName,resourceStatus,location,capacity,availability );
+        String details = String.format("Resource ID: %s%n" + "Resource Name: %s%n" + "Resource Status: %s%n" +"Location: %s%n" + "Capacity: %d%n" + "Availability: %b", resourceId,resourceName,resourceStatus,location,capacity,availability);
         return details;
     }
 
