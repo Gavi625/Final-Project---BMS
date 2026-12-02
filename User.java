@@ -63,21 +63,22 @@ public class User{
 
 // Functionality
     // authentication
-    public boolean validateEmail(String email){
-        if (email == null){
-            return false;
-        }
-        String email = email.trim().toLowerCase();
-        return email.endsWith(DOMAIN) and email.length() > DOMAIN.length();
+    public static boolean validateEmail(String email){
+    if (email == null){
+        return false;
     }
-    
+
+    email = email.trim().toLowerCase();
+    return email.endsWith(DOMAIN) && email.length() > DOMAIN.length();
+}
     // Registration (sign up)
     public static User registerUser(String userId, String username, String email, String password){
         if(!validateEmail(email) || password == null || password.isEmpty()){
             return null;
         }
-        return new User(userId, username, email.trim().toLowerCase(), password); 
+        return new User(userId, username, email.trim().toLowerCase(), password, 0);
 
+    }
     // Identification
     public boolean login (String email, String password){
         if (!validateEmail(email) || password == null){
@@ -129,23 +130,25 @@ public class User{
         return bookings.remove(booking);
     }
 
-    public String requestBooking(Resource resource, TimeSlot slot){
-        Booking booking = new Booking(this, resource, slot);
-        if (resource.getCalendar().addBooking(booking)){
-            recordBooking(booking);
-            return booking;
-        }
-        return null;
+    public Booking requestBooking(Resource resource, TimeSlot slot){
+    Booking booking = new Booking(resource, this, slot, true);
+
+    if (resource.getCalendar().addBooking(booking)){
+        recordBooking(booking);
+        return booking;
     }
+
+    return null;
+}
 
     //For cancelling existing bookings using the ID.
     public boolean cancelBooking(String bookingId){
         Booking booking = viewBooking(bookingId);
-        if (booking = null){
+        if (booking == null){
             return false;
         }
 
-        return booking.cancel();
+        return booking.cancelBooking();
     }
 
     public boolean editBooking(String bookingId, TimeSlot newSlot){
@@ -153,6 +156,6 @@ public class User{
         if(booking == null){
             return false;
         }
-        return booking.getResource.getCalendar().editBooking(booking, newSlot);
+        return booking.getResource().getCalendar().editBooking(booking, newSlot);
     }
 }
