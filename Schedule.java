@@ -24,70 +24,92 @@ public class Schedule{
 
     // Functionality
     public boolean addBooking(Booking booking){
-        TimeSlot bookedSlot = booking.getTimeSlot();
-        LocalDateTime current = LocalDateTime.now();
-        if(!bookedSlot.validtimeWindow()||bookedSlot.getStartTime().isBefore(current.plusMinutes(TIMECONSTANT))){
-            return false; 
-        }
-
-        TimeSlot daywindow = openHours(bookedSlot.getStartTime().toLocalDate());
-        Map.Entry<LocalDateTime, Booking> before = bookings.floorEntry(bookedSlot.getStartTime());
-        Map.Entry<LocalDateTime, Booking> after = bookings.ceilingEntry(bookedSlot.getStartTime());
-        
-        if(bookedSlot.getStartTime().isBefore(daywindow.getStartTime())||
-                bookedSlot.getEndTime().isAfter(daywindow.getEndTime())){
-            return false;
-        }else if((before != null && bookedSlot.overlapsWith(before.getValue().getTimeSlot()))||
-                (after != null && bookedSlot.overlapsWith(after.getValue().getTimeSlot()) )){
-            return false;
-        }else if (!resource.validateBooking(booking)){
-            return false;
-        }else if(!bookings.containsKey(booking.getTimeSlot().getStartTime())){
-            bookings.put(bookedSlot.getStartTime(), booking);
-            return true; 
-        }
-        else{
-            return false;
-        }
-    }
-    
-    public boolean removeBooking(Booking booking){
-        LocalDateTime bookedSlotStart = booking.getTimeSlot().getStartTime();
-        Booking books = bookings.get(bookedSlotStart);
-        if(books == null){
-            return false;
-        }else if(books.getBookingId().equals(booking.getBookingId())){
-            bookings.remove(bookedSlotStart);
-            return true;
-        }
-            return false;
-    }
-
-    public boolean editBooking(Booking booking, TimeSlot newSlot){
-        if(newSlot == null){
-            return false;
-        }
-
-        TimeSlot oldSlot = booking.getTimeSlot();
-        Booking booked = bookings.get(oldSlot.getStartTime());
-
-        if(booked == null || !booked.getBookingId().equals(booking.getBookingId())){
-            return false;
-        }
-
-        removeBooking(booking);
-        booking.setTimeSlot(newSlot);
-
-        
-        if(addBooking(booking)){
-            return true;
-        }
-
-        booking.setTimeSlot(oldSlot);
-        bookings.put(oldSlot.getStartTime(), booking);
+    if (booking == null || booking.getTimeSlot() == null){
         return false;
     }
 
+    TimeSlot bookedSlot = booking.getTimeSlot();
+    LocalDateTime current = LocalDateTime.now();
+
+    if (!bookedSlot.validtimeWindow()
+            || bookedSlot.getStartTime().isBefore(current.plusMinutes(TIMECONSTANT))){
+        return false;
+    }
+
+    TimeSlot daywindow = openHours(bookedSlot.getStartTime().toLocalDate());
+
+    Map.Entry<LocalDateTime, Booking> before =
+            bookings.floorEntry(bookedSlot.getStartTime());
+
+    Map.Entry<LocalDateTime, Booking> after =
+            bookings.ceilingEntry(bookedSlot.getStartTime());
+
+    if (bookedSlot.getStartTime().isBefore(daywindow.getStartTime())
+            || bookedSlot.getEndTime().isAfter(daywindow.getEndTime())){
+        return false;
+    }
+    else if ((before != null && bookedSlot.overlapsWith(before.getValue().getTimeSlot()))
+            || (after != null && bookedSlot.overlapsWith(after.getValue().getTimeSlot()))){
+        return false;
+    }
+    else if (!resource.validateBooking(booking)){
+        return false;
+    }
+    else if (!bookings.containsKey(bookedSlot.getStartTime())){
+        bookings.put(bookedSlot.getStartTime(), booking);
+        return true;
+    }
+
+    return false;
+}
+   public boolean removeBooking(Booking booking){
+    if (booking == null || booking.getTimeSlot() == null
+            || booking.getBookingId() == null){
+        return false;
+    }
+
+    LocalDateTime bookedSlotStart = booking.getTimeSlot().getStartTime();
+    Booking books = bookings.get(bookedSlotStart);
+
+    if (books == null || books.getBookingId() == null){
+        return false;
+    }
+
+    if (books.getBookingId().equals(booking.getBookingId())){
+        bookings.remove(bookedSlotStart);
+        return true;
+    }
+
+    return false;
+}
+
+public boolean editBooking(Booking booking, TimeSlot newSlot){
+    if (booking == null || newSlot == null || booking.getTimeSlot() == null){
+        return false;
+    }
+
+    TimeSlot oldSlot = booking.getTimeSlot();
+    Booking booked = bookings.get(oldSlot.getStartTime());
+
+    if (booked == null || !booked.getBookingId().equals(booking.getBookingId())){
+        return false;
+    }
+
+    if (!removeBooking(booking)){
+        return false;
+    }
+
+    booking.setTimeSlot(newSlot);
+
+    if (addBooking(booking)){
+        return true;
+    }
+
+    booking.setTimeSlot(oldSlot);
+    bookings.put(oldSlot.getStartTime(), booking);
+
+    return false;
+}
     public void removePastBookings(){
         LocalDateTime now = LocalDateTime.now();
         ArrayList <Booking> past = new ArrayList<>();
@@ -129,6 +151,9 @@ public class Schedule{
         removePastBookings();
         TimeSlot dayWindow = openHours(date);
         ArrayList<TimeSlot> freetimes = new ArrayList<>();
+        if (!resource.isAvailability()) {
+            return freetimes;
+        }
         LocalDateTime blockstart = dayWindow.getStartTime();
         LocalDateTime blockend = dayWindow.getEndTime();
         LocalDateTime now = LocalDateTime.now();
