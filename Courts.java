@@ -1,17 +1,14 @@
-
-public class Courts extends Venue {
+public class Courts extends Venue{
     private String courtType;
     private String sport;
     private int maxPlayers;
 
-    public Courts(String resourceId, String resourceName,
-                  String resourceStatus, String location,
-                  int capacity, boolean availability,
-                  String courtType, String sport, int maxPlayers) {
-
-        super(resourceId, resourceName, resourceStatus,
-              location, capacity, availability);
-
+    public Courts(String resourceName, String resourceStatus,
+                  String location, int capacity, boolean availability, String courtType, String sport, int maxPlayers) {
+        super(resourceName, resourceStatus, location, capacity, availability);
+        if (maxPlayers <= 0){
+            throw new IllegalArgumentException("Max players must be more than 0");
+        }
         this.courtType = courtType;
         this.sport = sport;
         this.maxPlayers = maxPlayers;
@@ -41,22 +38,18 @@ public class Courts extends Venue {
         this.maxPlayers = maxPlayers;
     }
 
+   @Override
+    public boolean validateBooking(Booking booking){
+        return super.validateBooking(booking) && basicChecks(booking);
+    }
+
     @Override
-    public int getDefaultDuration() {
+    public int checkCapacity(){
+        return Math.min(getCapacity(),maxPlayers);
+    }
+
+    @Override
+    public int getDefaultDuration(){
         return 45;
-    }
-
-    @Override
-    public boolean validateBooking(String bookingId) {
-        return basicChecks(bookingId);
-    }
-
-    @Override
-    public int checkCapacity() {
-        return Math.min(getCapacity(), maxPlayers);
-    }
-
-    public boolean validateBooking(String bookingId, int people) {
-        return super.validateBooking(bookingId, people);
     }
 }
