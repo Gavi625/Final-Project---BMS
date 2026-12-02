@@ -1,3 +1,4 @@
+
 public class Booking{
     private String bookingId;
     private Resource resource;
@@ -14,6 +15,7 @@ public class Booking{
         this.user = user;
         this.timeSlot = timeSlot;
         this.isBooked =  isBooked;
+        this.bookingId = generateId(resource, timeSlot);
     }
 
 
@@ -25,19 +27,19 @@ public class Booking{
         this.bookingId = bookingId;
     }
 
-    public String getResource() {
+    public Resource getResource() {
         return resource;
     }
 
-    public void setResource(String resource) {
+    public void setResource(Resource resource) {
         this.resource = resource;
     }
 
-    public String getUser() {
+    public User getUser() {
         return user;
     }
 
-    public void setUser(String user) {
+    public void setUser(User user) {
         this.user = user;
     }
     
@@ -61,9 +63,20 @@ public class Booking{
         return "";
     }
 
-    public String cancelBooking(){
-        return "";
+  
+public boolean cancelBooking() {
+    if (resource == null || timeSlot == null || bookingId == null) {
+        return false;
     }
+
+    boolean removed = resource.getCalendar().removeBooking(this);
+
+    if (removed) {
+        this.isBooked = false;
+    }
+
+    return removed;
+}
 
     public void editBooking(TimeSlot slot){
         return;
@@ -77,28 +90,36 @@ public class Booking{
 
     }
 
-    public void generateId(Resource resource,TimeSlot timeSlot){
-        if (resource == null || timeslot == null){
-            throw new IllegalArgumentException("A resource and the time slot are needed to make a booking Id.");
-        }
-
-        String typeName = resource.getClass().getSimpleName();
-        String typeLetter = typeName.substring(0,2).toUpperCase();
-
-        private static String pad(int number, int width){
-            String text = ""+ number;
-            while (text.length() < width){
-                text = "0" + text;
-            }
-            return text;
-        }
-
-        String day = pad(timeSlot.getStartTime().getYear(), 4) + pad(timeSlot.getStartTime().getMonthValue(), 2) + pad(timeSlot.getStartTime().getDayOfMonth(), 2);
-        String time = pad(timeSlot.getStartTime().getHour(), 2) + pad(timeSlot.getStartTime().getMinute(), 2);
-
-        String id = "BK-" + typeLetter + "-" + day + "-" + time + "-" + pad(counter,4);
-        counter++;
-        return id;
+  public String generateId(Resource resource, TimeSlot timeSlot){
+    if (resource == null || timeSlot == null){
+        throw new IllegalArgumentException("A resource and the time slot are needed to make a booking Id.");
     }
+
+    String typeName = resource.getClass().getSimpleName();
+    String typeLetter = typeName.substring(0, 2).toUpperCase();
+
+    String day = pad(timeSlot.getStartTime().getYear(), 4)
+            + pad(timeSlot.getStartTime().getMonthValue(), 2)
+            + pad(timeSlot.getStartTime().getDayOfMonth(), 2);
+
+    String time = pad(timeSlot.getStartTime().getHour(), 2)
+            + pad(timeSlot.getStartTime().getMinute(), 2);
+
+    String id = "BK-" + typeLetter + "-" + day + "-" + time + "-" + pad(counter, 4);
+    counter++;
+
+    return id;
+}
+
+private static String pad(int number, int width){
+    String text = "" + number;
+
+    while (text.length() < width){
+        text = "0" + text;
+    }
+
+    return text;
+}
+
         
 }   
