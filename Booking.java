@@ -1,21 +1,23 @@
-
 public class Booking{
+    public enum BookingStatus {CONFIRMED, CANCELLED, PENDING};
+
     private String bookingId;
     private Resource resource;
     private User user;
     private TimeSlot timeSlot;
-    private boolean isBooked;
+    private BookingStatus status;
     private static int counter = 1;
-    // true 
 
-    public Booking(){}
         
-    public Booking(Resource resource, User user, TimeSlot timeSlot, boolean isBooked) {
+    public Booking(User user, Resource resource, TimeSlot timeSlot) {
+        if(user == null || resource == null || timeSlot == null){
+            throw new IllegalArgumentException("The user, resource and timeslot are required");
+        }
         this.resource = resource;
         this.user = user;
         this.timeSlot = timeSlot;
-        this.isBooked =  isBooked;
-        this.bookingId = generateId(resource, timeSlot);
+        this.status = BookingStatus.CONFIRMED;
+        this.bookingId = "BK-" + resource.getResourceId() + "-" + timeSlot.getStartTime().toString().replace(":","").replace("T", "-") + "-" + counter++;
     }
 
 
@@ -23,24 +25,12 @@ public class Booking{
         return bookingId;
     }
 
-    public void setBookingId(String bookingId) {
-        this.bookingId = bookingId;
-    }
-
     public Resource getResource() {
         return resource;
     }
 
-    public void setResource(Resource resource) {
-        this.resource = resource;
-    }
-
     public User getUser() {
         return user;
-    }
-
-    public void setUser(User user) {
-        this.user = user;
     }
     
     public TimeSlot getTimeSlot() {
@@ -51,75 +41,48 @@ public class Booking{
         this.timeSlot = timeSlot;
     }
 
-    public boolean getIsBooking() {
-        return isBooked;
+    public boolean isBooked() {
+        return status == BookingStatus.CONFIRMED;
     }
 
-    public void setIsBooking(boolean isBooked) {
-        this.isBooked = isBooked;
+    public BookingStatus getStatus() {
+        return status;
     }
 
-    public String confirmBooking(){
-        return "";
+    public String confirm(){
+        status = BookingStatus.CONFIRMED;
+        return "Booking " + bookingId + " confirmed.";
     }
 
-  
-public boolean cancelBooking() {
-    if (resource == null || timeSlot == null || bookingId == null) {
-        return false;
+    public boolean cancel(){
+        if(status != BookingStatus.CONFIRMED){
+            return  false;
+        }
+
+        if(!resource.getCalendar().removeBooking(this)){
+            return false;
+        }
+        
+        status = BookingStatus.CANCELLED;
+        //user.removeFromHistory(this);
+        return true;
     }
 
-    boolean removed = resource.getCalendar().removeBooking(this);
-
-    if (removed) {
-        this.isBooked = false;
-    }
-
-    return removed;
-}
-
-    public void editBooking(TimeSlot slot){
-        return;
+    public boolean edit(TimeSlot slot){
+        return resource.getCalendar().editBooking(this, slot);
     }
 
     public String getBookingDetails(){
-        return "";
-    }
-
-    public static void main (String[] args){
-
-    }
-
-  public String generateId(Resource resource, TimeSlot timeSlot){
-    if (resource == null || timeSlot == null){
-        throw new IllegalArgumentException("A resource and the time slot are needed to make a booking Id.");
-    }
-
-    String typeName = resource.getClass().getSimpleName();
-    String typeLetter = typeName.substring(0, 2).toUpperCase();
-
-    String day = pad(timeSlot.getStartTime().getYear(), 4)
-            + pad(timeSlot.getStartTime().getMonthValue(), 2)
-            + pad(timeSlot.getStartTime().getDayOfMonth(), 2);
-
-    String time = pad(timeSlot.getStartTime().getHour(), 2)
-            + pad(timeSlot.getStartTime().getMinute(), 2);
-
-    String id = "BK-" + typeLetter + "-" + day + "-" + time + "-" + pad(counter, 4);
-    counter++;
-
-    return id;
-}
-
-private static String pad(int number, int width){
-    String text = "" + number;
-
-    while (text.length() < width){
-        text = "0" + text;
-    }
-
-    return text;
-}
-
+        String details = String.format(
+            "Booking ID: %s%n" +
+            "Resource: %s%n" +
+            "Date: %s%n" +
+            "Time: %s to %s%n" +
+            "Status: %s.",
+            bookingId, resource.getResourceName(), timeSlot.getStartTime().toLocalDate().toString(),
+            timeSlot.getStartTime().toLocalTime().toString(), timeSlot.getEndTime().toLocalTime().toString(),
+            status);
+            return details;
+        }
         
-}   
+}
