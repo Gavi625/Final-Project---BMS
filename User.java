@@ -1,6 +1,7 @@
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 
 public class User{
     private String userId;
@@ -11,12 +12,10 @@ public class User{
     private static final String DOMAIN = "@ashesi.edu.gh";
 
     private List<Booking> bookings;
+    private static final HashMap<String, User> users = new HashMap <>();
+    private static User currentUser;
 
     
-    public User() {
-        this.bookings = new ArrayList<>();
-    }
-
     public User(String userId, String username, String email, String password, int accountabilityPoints) {
         this.userId = userId;
         this.username = username;
@@ -47,10 +46,6 @@ public class User{
         return email;
     }
 
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
     public int getAccountabilityPoints() {
         return accountabilityPoints;
     }
@@ -64,35 +59,68 @@ public class User{
 // Functionality
     // authentication
     public static boolean validateEmail(String email){
-    if (email == null){
-        return false;
-    }
-
-    email = email.trim().toLowerCase();
-    return email.endsWith(DOMAIN) && email.length() > DOMAIN.length();
-}
-    // Registration (sign up)
-    public static User registerUser(String userId, String username, String email, String password){
-        if(!validateEmail(email) || password == null || password.isEmpty()){
-            return null;
-        }
-        return new User(userId, username, email.trim().toLowerCase(), password, 0);
-
-    }
-    // Identification
-    public boolean login (String email, String password){
-        if (!validateEmail(email) || password == null){
+        if (email == null){
             return false;
         }
-
-        if(this.email.equals(email.trim().toLowerCase()) && this.password.equals(password)){
-            boolean loggedIn = true;
-            return true;
+        String mail = email.trim().toLowerCase();
+        return mail.endsWith(DOMAIN) && mail.length() > DOMAIN.length();
+    }
+    
+    // Registration (sign up)
+    public static User registerUser(String userId, String username, String email, String password){
+        if(!validateEmail(email) || password == null || password.isEmpty()
+        || username == null || username.isBlank() || userId == null || userId.isBlank()){
+            return null;
         }
-        return false;
+        String mail = email.trim().toLowerCase();
+        if(users.containsKey(mail)){
+            return null;
+        }
+        User user = new User(userId, username, mail, password, 0);
+        users.put(mail, user);
+        return user;
+    } 
+
+    // Identification
+    public static User login (String email, String password){
+        if (!validateEmail(email) || password == null){
+            return null;
+        }
+
+        User user = users.get(email.trim().toLowerCase());
+        if (user != null && user.password.equals(password)){
+            currentUser = user;
+            return user;
+        }
+        return  null;
     }
 
-    // For retrieving the user's booking history.
+    public static void logout(){
+        currentUser = null;
+    }
+
+    public static User getCurrentUser(){
+        return currentUser;
+    }
+
+    public boolean deleteAccount(String password){
+        if (this!= currentUser || !this.password.equals(password)){
+            return false;
+        }
+        for (Booking b: new ArrayList<>(bookings)){
+            b.cancel();
+        }
+        bookings.clear();
+        users.remove(email);
+        currentUser = null;
+        return true;
+    }
+
+    static void clearUsers(){
+        users.clear();
+        currentUser = null;
+    }
+
     public List<Booking> getBookingHistory(){
         return Collections.unmodifiableList(bookings);
     }
@@ -131,15 +159,18 @@ public class User{
     }
 
     public Booking requestBooking(Resource resource, TimeSlot slot){
-    Booking booking = new Booking(resource, this, slot, true);
+        if (resource == null || slot == null){
+             return null;
+        }
 
-    if (resource.getCalendar().addBooking(booking)){
-        recordBooking(booking);
-        return booking;
+        Booking booking = new Booking(this, resource, slot);
+
+        if (resource.getCalendar().addBooking(booking)){
+            recordBooking(booking);
+            return booking;
+        }
+        return null;
     }
-
-    return null;
-}
 
     //For cancelling existing bookings using the ID.
     public boolean cancelBooking(String bookingId){
@@ -148,7 +179,7 @@ public class User{
             return false;
         }
 
-        return booking.cancelBooking();
+        return booking.cancel();
     }
 
     public boolean editBooking(String bookingId, TimeSlot newSlot){
@@ -156,6 +187,6 @@ public class User{
         if(booking == null){
             return false;
         }
-        return booking.getResource().getCalendar().editBooking(booking, newSlot);
+        return booking.edit(newSlot);
     }
 }
