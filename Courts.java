@@ -1,34 +1,21 @@
-public class Courts extends Venue{
-    private String courtName;
+
+public class Courts extends Venue {
     private String courtType;
     private String sport;
     private int maxPlayers;
-    private double duration;
 
-    
+    public Courts(String resourceId, String resourceName,
+                  String resourceStatus, String location,
+                  int capacity, boolean availability,
+                  String courtType, String sport, int maxPlayers) {
 
-    public Courts() {
-        this.shareable = true;
-    }
+        super(resourceId, resourceName, resourceStatus,
+              location, capacity, availability);
 
-    public Courts(String courtName, String courtType, String sport, int maxPlayers, double duration) {
-        this.courtName = courtName;
         this.courtType = courtType;
         this.sport = sport;
         this.maxPlayers = maxPlayers;
-        this.duration = duration;
-        this.shareable = true;
-        this.sharingPolicy = "other players may join until" + maxPlayers + "players";
     }
-
-    public String getCourtName(){
-        return courtName;
-    }
-
-    public void setCourtName(String courtName){
-        this.courtName = courtName;
-    }
-
 
     public String getCourtType() {
         return courtType;
@@ -54,26 +41,22 @@ public class Courts extends Venue{
         this.maxPlayers = maxPlayers;
     }
 
-    public double getDuration() {
-        return duration;
-    }
-
-    public void setDuration(double duration) {
-        this.duration = duration;
-    }
-
-   @Override
-    public boolean validateBooking(String bookingId){
-        return basicChecks(bookingId) && maxPlayers > 0;
-    }
-
     @Override
-    public int checkCapacity(){
-        return maxPlayers;
-    }
-
-    @Override
-    public int getDefaultDuration(){
+    public int getDefaultDuration() {
         return 45;
+    }
+
+    @Override
+    public boolean validateBooking(String bookingId) {
+        return basicChecks(bookingId);
+    }
+
+    @Override
+    public int checkCapacity() {
+        return Math.min(getCapacity(), maxPlayers);
+    }
+
+    public boolean validateBooking(String bookingId, int people) {
+        return super.validateBooking(bookingId, people);
     }
 }
