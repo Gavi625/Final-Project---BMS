@@ -1,73 +1,85 @@
-public class Equipment extends Resource {
-    private String type;
-    private String condition;
+import java.util.ArrayList;
+import java.util.List;
 
-    public Equipment(String resourceName,
-                     String resourceStatus, String location,
-                     int capacity, boolean availability,
-                     String type, String condition) {
 
-        super(resourceName, resourceStatus,
-              location, capacity, availability);
+public class Labs extends Venue{
+    private String labName;
+    private boolean authorised;
+    private String labtype;
+    private final List<String> authorisedUsers = new ArrayList<>();
+    
 
-        if (!isValidCondition(condition)) {
-            throw new IllegalArgumentException("Invalid equipment condition");
+
+
+public Labs(String resourceName, String resourceStatus,
+            String location, int capacity, boolean availability,
+            boolean authorised, String labName, String labtype) {
+    super(resourceName, resourceStatus, location, capacity, availability);
+    this.authorised = authorised;
+    this.labName = labName;
+    this.labtype = labtype;
+}
+    
+    public boolean isAuthorised() {
+        return authorised;
+    }
+
+    public void setAuthorised(boolean authorised) {
+        this.authorised = authorised;
+    }
+
+    public String getLabName(){
+        return labName;
+    }
+
+    public void setLabName(String labName){
+        this.labName = labName;
+    }
+
+    public String getLabtype() {
+        return labtype;
+    }
+
+    public void setLabtype(String labtype) {
+        this.labtype = labtype;
+    }
+
+    public void addAuthorisedUser(String email){
+        if(email == null){
+            return;
         }
-
-        this.type = type;
-        this.condition = condition.toUpperCase();
-
-    }
-
-
-    public String getType() {
-        return type;
-    }
-
-    public void setType(String type) {
-        this.type = type;
-    }
-
-    public String getCondition() {
-        return condition;
-    }
-
-    public void setCondition(String condition) {
-        if (isValidCondition(condition)) {
-            this.condition = condition.toUpperCase();
+        String mail = email.trim().toLowerCase();
+        if(!authorisedUsers.contains(mail)){
+            authorisedUsers.add(mail);
         }
     }
 
-    private boolean isValidCondition(String condition) {
-        return condition != null &&
-                (condition.equalsIgnoreCase("GOOD")
-                || condition.equalsIgnoreCase("FAIR")
-                || condition.equalsIgnoreCase("POOR")
-                || condition.equalsIgnoreCase("DAMAGED"));
-    }
-
-    public boolean isBookable() {
-        return getAvailability() &&
-                (condition.equals("GOOD") || condition.equals("FAIR"));
-    }
-
-    public String checkCondition(){
-        return switch(condition){
-            case "GOOD" -> "Equipment is in good working condition";
-            case "FAIR" -> "Equipment may require maintenance";
-            case "POOR" -> "Equipment requires maintenance";
-            default -> "Do not book this equipment";
-        };
-    }
-
-
-    @Override
-    public boolean validateBooking(Booking booking) {
-        return booking != null && isBookable() && super.validateBooking(booking);
+    public void removeAuthorisedUser(String email){
+        if (email != null){
+        authorisedUsers.remove(email.trim().toLowerCase());
+        }
     }
 
     @Override
-    public int getDefaultDuration() {
-        return 45;
+    public boolean validateBooking(Booking booking){
+        return super.validateBooking(booking) && basicChecks(booking) && checkAuthorization(booking.getUser().getEmail());
+    }
+
+    public boolean validateBooking(Booking booking, int people, String email){
+        return super.validateBooking(booking) && checkCapacity(people) && checkAuthorization(email);
+    }
+
+    @Override
+    public int checkCapacity(){
+        return getCapacity();
+    }
+
+    public boolean checkAuthorization(String email){
+        return !authorised || (email != null && authorisedUsers.contains(email.trim().toLowerCase()));
+    }
+
+    @Override
+    public int getDefaultDuration(){
+        return 60;
     }
 }
