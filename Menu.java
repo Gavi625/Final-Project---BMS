@@ -20,43 +20,283 @@ public class Menu {
 
    private void initializeResources() {
 
-    Courts basketballCourt = new Courts(
-            "C01", "Basketball Court", "Active",
-            "Sports Complex", 10, true,
+// Courts
+    Courts COURT1 = new Courts(
+            "New Court", "Active",
+            "Old Lobby", 10, true,
             "Outdoor", "Basketball", 10
     );
 
-    Room conferenceRoom = new Room(
-            "R01", "Conference Room", "Active",
-            "Academic Block", 30, true,
-            "Conference Room", "Meeting Room",
+    Courts COURT2 = new Courts(
+            "New Court", "Active",
+            "New Lobby", 10, true,
+            "Outdoor", "Basketball", 10
+    );
+
+    Courts FOOT1 = new Courts(
+            "Ash Pitch", "Active",
+            "Off-Campus", 10, true,
+            "Outdoor", "Football", 10
+    );
+
+// Rooms
+    Room JAC115 = new Room(
+            "Jackson Hall 115", "Active",
+            "Jackson Hall", 50, true,
+            "115", "Classroom",
             true, true
     );
 
-    Labs computerLab = new Labs(
-            "L01", "Computer Lab", "Active",
-            "Computer Science Block", 40, true,
-            true, "Computer Lab 1", "Computing"
+    Room JAC116 = new Room(
+            "Jackson Hall 116", "Active",
+            "Jackson Hall", 50, true,
+            "115", "Classroom",
+            true, true
+    );
+
+    Room DAT218 = new Room(
+            "Databank Foundation Hall 218", "Active",
+            "Databank", 50, true,
+            "218", "Classroom",
+            true, true
+    );
+
+    Room APT217 = new Room(
+            "Nana Araba Apt Hall 217", "Active",
+            "Nana Araba Apt", 50, false,
+            "217", "Classroom",
+            true, true
+    );
+
+    Room APT216 = new Room(
+            "Nana Araba Apt Hall 216", "Active",
+            "Nana Araba Apt", 50, true,
+            "216", "Classroom",
+            true, true
+    );
+
+    Room PRO202 = new Room(
+            "Prof. Skip Ellis Classroom", "Active",
+            "Prof Skip Ellis", 40, true,
+            "202", "Classroom",
+            true, true
+    );
+
+    Room PRO204 = new Room(
+            "Prof. Skip Ellis Classroom", "Active",
+            "Prof Skip Ellis", 40, true,
+            "204", "Classroom",
+            true, true
+    );
+
+    Room NOR207_A = new Room(
+            "Norton Motulsky Hall", "Active",
+            "Norton Motulsky", 60, true,
+            "207-A", "Classroom",
+            true, true
+    );
+
+    Room NOR207_B = new Room(
+            "Norton Motulsky Hall", "Active",
+            "Norton Motuslky", 60, true,
+            "207-B", "Classroom",
+            true, true
+    );
+
+    Room NUT100 = new Room(
+            "Nutor Hall", "Active",
+            "Nutor", 80, true,
+            "100", "Classroom",
+            true, true
+    );
+
+    Room NUT115 = new Room(
+            "Nutor Hall", "Active",
+            "Nutor", 40, true,
+            "115", "Classroom",
+            true, true
+    );    
+
+    Room NUT209 = new Room(
+            "Nutor Hall", "Active",
+            "Nutor", 15, true,
+            "209", "Conference Room",
+            true, true
+    );
+
+    Room NUT216 = new Room(
+            "Nutor Hall", "Active",
+            "Nutor", 60, true,
+            "216", "Classroom",
+            true, true
+    );
+
+    Room STEM1 = new Room(
+            "Stem Classroom 1", "Active",
+            "Stem Building", 50, true,
+            "1", "Classroom",
+            true, true
+    );
+
+    Room STEM2 = new Room(
+            "Stem Classroom 2", "Active",
+            "Stem Building", 50, true,
+            "2", "Classroom",
+            true, true
+    );
+    
+    Room STEM3 = new Room(
+            "Stem Classroom 3", "Active",
+            "Stem Building", 50, true,
+            "3", "Classroom",
+            true, true
+    );
+
+    Room STEM4 = new Room(
+            "Stem Classroom 4", "Active",
+            "Stem Building", 50, true,
+            "4", "Classroom",
+            true, true
+    );
+
+    Room STEM5 = new Room(
+            "Stem Classroom 5", "Active",
+            "Stem Building", 50, true,
+            "5", "Classroom",
+            true, true
+    );
+
+    Room STEM6 = new Room(
+            "Stem Classroom 6", "Active",
+            "Stem Building", 50, true,
+            "6", "Classroom",
+            true, true
+    );
+
+    Room CONR1 = new Room(
+            "Conference Room 1", "Active",
+            "Library", 15, true,
+            "Room 1", "Conference Room",
+            true, true
+    );
+
+    Room CONR2 = new Room(
+            "Conference Room 2", "Active",
+            "Library", 15, true,
+            "Room 2", "Conference Room",
+            true, true
+    );
+
+// Labs
+    Labs JAC221 = new Labs(
+            "Jackson Lab 221", "Active",
+            "Jackson Hall", 60, true,
+            true, "221", "Computing"
+    );
+
+    Labs JAC222 = new Labs(
+            "Jackson Lab 222", "Active",
+            "Jackson Hall", 60, true,
+            true, "222", "Computing"
+    );
+
+    Labs MCNDES = new Labs(
+            "Mcnulty Foundation Design Lab", "Active",
+            "Norton Motulsky", 30, true,
+            true, "Design Lab", "Engineering"
+    );
+
+    Labs SCI101 = new Labs(
+            "Science Lab 101", "Active",
+            "King Engineering", 40, true,
+            true, "101", "Science"
+    );
+
+    Labs ELE201 = new Labs(
+            "Electronics Lab 201", "Active",
+            "King Engineering", 40, true,
+            true, "201", "Engineering"
+    );
+
+    Labs FAB103 = new Labs(
+            "Fab Lab 103", "Active",
+            "Fab Lab", 70, true,
+            true, "103", "Engineering"
+    );
+
+    Labs FAB203 = new Labs(
+            "Fab Lab 203", "Active",
+            "Fab Lab", 70, true,
+            true, "203", "Engineering"
+    );
+
+    Labs FAB303 = new Labs(
+            "Fab Lab 303", "Active",
+            "Fab Lab", 80, true,
+            true, "303", "Engineering"
+    );
+
+    Labs BIO219 = new Labs(
+            "Bioengineering Lab 219", "Active",
+            "Fab Lab", 80, true,
+            true, "219", "Engineering"
     );
 
     // Add registered users who are permitted to use the restricted lab.
-    computerLab.addAuthorisedUser("student1");
+    BIO219.addAuthorisedUser("student1");
 
     Equipment projector1 = new Equipment(
-            "E01", "Projector 1", "Active",
+            "Projector 1", "Active",
             "IT Department", 1, true,
             "Electronics", "GOOD"
     );
 
     Equipment projector2 = new Equipment(
-            "E02", "Projector 2", "Active",
+            "Projector 2", "Active",
             "IT Department", 1, true,
             "Electronics", "FAIR"
     );
 
-    resources.add(basketballCourt);
-    resources.add(conferenceRoom);
-    resources.add(computerLab);
+// Classroom 
+    resources.add(JAC115);
+    resources.add(JAC116);
+    resources.add(DAT218);
+    resources.add(APT216);
+    resources.add(APT217);
+    resources.add(PRO202);
+    resources.add(PRO204);
+    resources.add(NOR207_A);
+    resources.add(NOR207_B);
+    resources.add(NUT100);
+    resources.add(NUT115);
+    resources.add(NUT209);
+    resources.add(NUT216);
+    resources.add(STEM1);
+    resources.add(STEM2);
+    resources.add(STEM3);
+    resources.add(STEM4);
+    resources.add(STEM5);
+    resources.add(STEM6);
+    resources.add(CONR1);
+    resources.add(CONR2);
+
+// Labs
+    resources.add(JAC221);
+    resources.add(JAC222);
+    resources.add(MCNDES);
+    resources.add(SCI101);
+    resources.add(BIO219);
+    resources.add(FAB103);
+    resources.add(FAB203);
+    resources.add(FAB303);
+    resources.add(ELE201);
+
+// Courts
+    resources.add(COURT1);
+    resources.add(COURT2);
+    resources.add(FOOT1);
+
+// Equipment
     resources.add(projector1);
     resources.add(projector2);
 }
@@ -140,7 +380,7 @@ private void login() {
     String password = scanner.nextLine();
 
     for (User user : users) {
-        if (user.login(email, password)) {
+        if (User.login(email, password) != null) {
             currentUser = user;
             System.out.println("Welcome, " + currentUser.getUsername() + "!");
             userMenu();
@@ -244,7 +484,7 @@ private void makeBooking() {
 
     Resource selectedResource = resources.get(choice - 1);
 
-    if (!selectedResource.isAvailability()) {
+    if (!selectedResource.getAvailability()) {
         System.out.println("This resource is currently unavailable.");
         return;
     }
@@ -338,7 +578,7 @@ private void viewBookingHistory() {
         System.out.println("End: "
                 + booking.getTimeSlot().getEndTime().toLocalTime());
         System.out.println("Status: "
-                + (booking.getIsBooking() ? "Active" : "Cancelled"));
+                + (booking.isBooked() ? "Active" : "Cancelled"));
     }
 }
 
@@ -350,7 +590,7 @@ private void editBooking() {
 
     Booking booking = currentUser.viewBooking(bookingId);
 
-    if (booking == null || !booking.getIsBooking()) {
+    if (booking == null || !booking.isBooked()) {
         System.out.println("Active booking not found.");
         return;
     }
@@ -410,7 +650,7 @@ private void cancelBooking() {
 
     Booking booking = currentUser.viewBooking(bookingId);
 
-    if (booking == null || !booking.getIsBooking()) {
+    if (booking == null || !booking.isBooked()) {
         System.out.println("Active booking not found.");
         return;
     }
@@ -430,4 +670,3 @@ private void cancelBooking() {
 }
 
 }
-
