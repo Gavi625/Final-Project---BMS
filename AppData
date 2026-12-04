@@ -1,0 +1,103 @@
+package gui;
+
+import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import systems.Courts;
+import systems.Equipment;
+import systems.Labs;
+import systems.Resource;
+import systems.Room;
+
+/** Holds the resources available during this application session. */
+public final class AppData {
+    private static final List<Resource> RESOURCES = createResources();
+
+    private AppData() { }
+
+    // Rooms and Labs share these hours (replace with the real ones)
+    private static void academic(List<Resource> list, Resource r) {
+        r.setWeekdayHours(LocalTime.of(8, 0), LocalTime.of(20, 0));
+        r.setWeekendHours(LocalTime.of(9, 0), LocalTime.of(17, 0));
+        list.add(r);
+    }
+
+    // Courts and Equipment share these hours (replace with the real ones)
+    private static void activity(List<Resource> list, Resource r) {
+        r.setWeekdayHours(LocalTime.of(16, 30), LocalTime.MIDNIGHT);
+        r.setWeekendHours(LocalTime.of(8, 0), LocalTime.of(20, 0));
+        list.add(r);
+    }
+
+    private static Room room(String name, String location, int capacity, String number, String type) {
+        return new Room(name, "ACTIVE", location, capacity, true, number, type, true, true);
+    }
+
+    private static Labs lab(String name, String location, int capacity, String number,
+                            String type, boolean restricted) {
+        return new Labs(name, "ACTIVE", location, capacity, true, restricted, number, type);
+    }
+
+    private static List<Resource> createResources() {
+        List<Resource> resources = new ArrayList<>();
+
+        // Courts
+        activity(resources, new Courts("Old Lobby Court", "ACTIVE", "Old Lobby",
+                10, true, "Outdoor", "Basketball", 10));
+        activity(resources, new Courts("New Lobby Court", "ACTIVE", "New Lobby",
+                10, true, "Outdoor", "Basketball", 10));
+        activity(resources, new Courts("Ash Pitch", "ACTIVE", "Off-Campus",
+                10, true, "Outdoor", "Football", 10));
+
+        // Rooms
+        academic(resources, room("Jackson Hall 115", "Jackson Hall", 50, "115", "Classroom"));
+        academic(resources, room("Jackson Hall 116", "Jackson Hall", 50, "116", "Classroom"));
+        academic(resources, room("Databank Foundation Hall 218", "Databank", 50, "218", "Classroom"));
+
+        Room apt217 = room("Nana Araba Apt Hall 217", "Nana Araba Apt", 50, "217", "Classroom");
+        apt217.setAvailability(false);                       // out of use
+        academic(resources, apt217);
+
+        academic(resources, room("Nana Araba Apt Hall 216", "Nana Araba Apt", 50, "216", "Classroom"));
+        academic(resources, room("Prof. Skip Ellis Classroom 202", "Prof Skip Ellis", 40, "202", "Classroom"));
+        academic(resources, room("Prof. Skip Ellis Classroom 204", "Prof Skip Ellis", 40, "204", "Classroom"));
+        academic(resources, room("Norton Motulsky Hall 207-A", "Norton Motulsky", 60, "207-A", "Classroom"));
+        academic(resources, room("Norton Motulsky Hall 207-B", "Norton Motulsky", 60, "207-B", "Classroom"));
+        academic(resources, room("Nutor Hall 100", "Nutor", 80, "100", "Classroom"));
+        academic(resources, room("Nutor Hall 115", "Nutor", 40, "115", "Classroom"));
+        academic(resources, room("Nutor Hall 209", "Nutor", 15, "209", "Conference Room"));
+        academic(resources, room("Nutor Hall 216", "Nutor", 60, "216", "Classroom"));
+        for (int i = 1; i <= 6; i++) {
+            academic(resources, room("Stem Classroom " + i, "Stem Building", 50, "" + i, "Classroom"));
+        }
+        academic(resources, room("Conference Room 1", "Library", 15, "Room 1", "Conference Room"));
+        academic(resources, room("Conference Room 2", "Library", 15, "Room 2", "Conference Room"));
+
+        // Labs (restricted = only authorised users may book)
+        academic(resources, lab("Jackson Lab 221", "Jackson Hall", 60, "221", "Computing", false));
+        academic(resources, lab("Jackson Lab 222", "Jackson Hall", 60, "222", "Computing", false));
+        academic(resources, lab("Mcnulty Foundation Design Lab", "Norton Motulsky", 30, "Design Lab", "Engineering", false));
+        academic(resources, lab("Science Lab 101", "King Engineering", 40, "101", "Science", false));
+        academic(resources, lab("Electronics Lab 201", "King Engineering", 40, "201", "Engineering", false));
+        academic(resources, lab("Fab Lab 103", "Fab Lab", 70, "103", "Engineering", false));
+        academic(resources, lab("Fab Lab 203", "Fab Lab", 70, "203", "Engineering", false));
+        academic(resources, lab("Fab Lab 303", "Fab Lab", 80, "303", "Engineering", false));
+
+        Labs bio219 = lab("Bioengineering Lab 219", "Fab Lab", 80, "219", "Engineering", true);
+        bio219.addAuthorisedUser("student1@ashesi.edu.gh");  // an email, not a username
+        academic(resources, bio219);
+
+        // Equipment 
+        activity(resources, new Equipment("Projector 1", "ACTIVE", "IT Department",
+                1, true, "Electronics", "GOOD"));
+        activity(resources, new Equipment("Projector 2", "ACTIVE", "IT Department",
+                1, true, "Electronics", "FAIR"));
+
+        return resources;
+    }
+
+    public static List<Resource> getResources() {
+        return Collections.unmodifiableList(RESOURCES);
+    }
+}
