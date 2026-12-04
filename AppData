@@ -18,15 +18,15 @@ public final class AppData {
 
     // Rooms and Labs share these hours (replace with the real ones)
     private static void academic(List<Resource> list, Resource r) {
-        r.setWeekdayHours(LocalTime.of(8, 0), LocalTime.of(20, 0));
-        r.setWeekendHours(LocalTime.of(9, 0), LocalTime.of(17, 0));
+        r.setWeekdayHours(LocalTime.of(16, 30), LocalTime.MIDNIGHT);
+        r.setWeekendHours(LocalTime.of(5, 0), LocalTime.MIDNIGHT);
         list.add(r);
     }
 
     // Courts and Equipment share these hours (replace with the real ones)
     private static void activity(List<Resource> list, Resource r) {
-        r.setWeekdayHours(LocalTime.of(16, 30), LocalTime.MIDNIGHT);
-        r.setWeekendHours(LocalTime.of(8, 0), LocalTime.of(20, 0));
+        r.setWeekdayHours(LocalTime.of(12, 00), LocalTime.MIDNIGHT);
+        r.setWeekendHours(LocalTime.of(7, 0), LocalTime.MIDNIGHT);
         list.add(r);
     }
 
